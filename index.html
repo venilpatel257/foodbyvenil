@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SpiceRoute — Order & Kitchen</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<meta id="savedSettingsMeta" name="spice-settings" content=""/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#E8601A;--orange-light:#FFF0E8;--orange-dark:#B84A10;
+  --green:#1E7E3E;--green-light:#E8F5ED;
+  --tg:#0088cc;--tg-light:#E5F4FB;
+  --wa:#25D366;--wa-light:#E9FBF0;
+  --em:#EA4335;--em-light:#FDE8E7;
+  --bg:#FAFAF8;--card:#FFFFFF;--text:#1A1A1A;--muted:#6B6B6B;
+  --border:#E8E4DC;--radius:12px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 1rem}
+.nav-inner{max-width:700px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--orange)}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:6px 11px;border-radius:20px;border:1px solid transparent;font-size:13px;cursor:pointer;background:none;color:var(--muted);transition:all .15s;display:flex;align-items:center;gap:4px}
+.nav-tab.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+.page{display:none;max-width:700px;margin:0 auto;padding:1rem 1rem 5rem}
+.page.active{display:block}
+.hero{background:linear-gradient(135deg,#E8601A 0%,#C84B08 100%);border-radius:var(--radius);padding:1.25rem 1.5rem;color:#fff;margin-bottom:1.25rem;display:flex;align-items:center;gap:12px}
+.hero-icon{font-size:36px}
+.hero h1{font-size:20px;font-weight:700;margin-bottom:2px}
+.hero p{font-size:13px;opacity:.85}
+.cat-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:1.25rem;scrollbar-width:none}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-btn{white-space:nowrap;padding:6px 16px;border-radius:20px;border:1px solid var(--border);background:#fff;font-size:13px;cursor:pointer;transition:all .15s;color:var(--muted)}
+.cat-btn.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+.menu-grid{display:grid;gap:12px}
+.menu-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;display:flex;align-items:center;gap:12px}
+.food-emoji{font-size:36px;min-width:48px;text-align:center}
+.food-info{flex:1;min-width:0}
+.food-name{font-weight:600;font-size:15px;margin-bottom:2px}
+.food-desc{font-size:12px;color:var(--muted);margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.food-meta{display:flex;align-items:center;gap:8px}
+.food-price{font-weight:700;color:var(--orange);font-size:15px}
+.veg-badge{font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid;font-weight:600}
+.veg{color:var(--green);border-color:var(--green);background:var(--green-light)}
+.nonveg{color:#b33;border-color:#b33;background:#ffeaea}
+.qty-ctrl{display:flex;align-items:center}
+.qty-btn{width:30px;height:30px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:18px;color:var(--text);line-height:1}
+.qty-btn:first-child{border-radius:8px 0 0 8px}
+.qty-btn:last-child{border-radius:0 8px 8px 0}
+.qty-btn:hover{background:var(--orange-light)}
+.qty-num{width:34px;height:30px;border:1px solid var(--border);border-left:0;border-right:0;text-align:center;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;background:#fff}
+.add-btn{padding:6px 16px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.cart-bar{position:fixed;bottom:48px;left:0;right:0;background:var(--orange);padding:.875rem 1rem;z-index:200;display:none}
+.cart-bar.show{display:block}
+.cart-bar-inner{max-width:700px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;color:#fff}
+.cart-bar h3{font-size:14px;font-weight:600}
+.cart-bar p{font-size:12px;opacity:.85}
+.view-cart-btn{background:#fff;color:var(--orange);border:none;border-radius:8px;padding:8px 18px;font-weight:700;font-size:14px;cursor:pointer}
+.cart-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:.875rem 1rem;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.cart-item-info{flex:1}
+.cart-item-name{font-weight:600;font-size:14px}
+.cart-item-price{font-size:13px;color:var(--muted)}
+.remove-btn{background:none;border:none;color:#cc3333;font-size:18px;cursor:pointer;padding:4px}
+.order-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-top:1rem}
+.order-form h3{font-size:15px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;font-weight:600;color:var(--muted)}
+.form-group input{padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:100%;outline:none}
+.form-group input:focus{border-color:var(--orange)}
+.order-summary{background:var(--orange-light);border-radius:8px;padding:12px;margin:12px 0;font-size:14px}
+.order-summary .row{display:flex;justify-content:space-between;padding:3px 0}
+.order-summary .total{font-weight:700;font-size:16px;border-top:1px solid var(--border);margin-top:6px;padding-top:6px}
+.send-section{margin-top:1rem}
+.send-section-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem}
+.send-options{display:grid;gap:10px}
+.send-btn{width:100%;padding:13px 16px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .15s}
+.send-btn:hover{opacity:.88}
+.send-wa{background:#25D366;color:#fff}
+.send-tg{background:#0088cc;color:#fff}
+.send-em{background:#EA4335;color:#fff}
+.send-local{background:#1A1A1A;color:#fff}
+.send-btn .badge{background:rgba(255,255,255,.25);font-size:11px;padding:2px 7px;border-radius:10px;font-weight:600}
+.not-configured{font-size:12px;color:#92400e;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.success-screen{text-align:center;padding:3rem 1rem}
+.success-icon{font-size:64px;color:var(--green);margin-bottom:1rem}
+.success-screen h2{font-size:22px;font-weight:700;margin-bottom:.5rem}
+.success-screen p{color:var(--muted);font-size:14px;margin-bottom:1rem}
+.order-id-badge{display:inline-block;background:var(--orange-light);color:var(--orange);border:1px solid var(--orange);border-radius:8px;padding:8px 20px;font-weight:700;font-size:16px;margin-bottom:1rem}
+.sent-via-badges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+.sent-badge{padding:5px 14px;border-radius:20px;font-size:13px;font-weight:600}
+.sent-wa{background:var(--wa-light);color:#1a7a45}
+.sent-tg{background:var(--tg-light);color:#005f91}
+.sent-em{background:var(--em-light);color:#b31d12}
+.sent-local{background:#f0f0f0;color:#333}
+.back-menu-btn{padding:12px 28px;background:var(--orange);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.kitchen-header{background:#1A1A1A;color:#fff;border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between}
+.kitchen-header h2{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#22C55E;display:inline-block;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.kitchen-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+.k-stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;text-align:center}
+.k-stat .num{font-size:24px;font-weight:700;color:var(--orange)}
+.k-stat .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.orders-grid{display:grid;gap:12px}
+.order-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.order-card.new{border-color:var(--orange)}
+.order-card.preparing{border-color:#F59E0B}
+.order-card.done{border-color:var(--green);opacity:.65}
+.order-card-head{padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:6px}
+.order-card-head.new{background:#FFF0E8}
+.order-card-head.preparing{background:#FFFBEB}
+.order-card-head.done{background:var(--green-light)}
+.order-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.order-num{font-weight:700;font-size:15px}
+.table-badge{background:var(--orange);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
+.via-pill{font-size:10px;padding:2px 6px;border-radius:8px;font-weight:600}
+.via-wa{background:var(--wa-light);color:#1a7a45}
+.via-tg{background:var(--tg-light);color:#005f91}
+.via-em{background:var(--em-light);color:#b31d12}
+.via-local{background:#f0f0f0;color:#555}
+.status-badge{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.status-badge.new{background:var(--orange-light);color:var(--orange)}
+.status-badge.preparing{background:#FFFBEB;color:#B45309}
+.status-badge.done{background:var(--green-light);color:var(--green)}
+.order-items-list{padding:.75rem 1rem}
+.order-item-row{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;border-bottom:0.5px dashed var(--border)}
+.order-item-row:last-child{border:none}
+.order-item-row span:last-child{font-weight:600;color:var(--orange)}
+.order-card-foot{padding:.5rem 1rem .75rem;display:flex;gap:8px}
+.k-btn{flex:1;padding:8px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.k-btn.start{background:var(--orange);color:#fff}
+.k-btn.done-btn{background:var(--green);color:#fff}
+.k-btn.clear{background:var(--border);color:var(--muted)}
+.empty-kitchen{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty-kitchen i{font-size:48px;margin-bottom:1rem;display:block;opacity:.4}
+.refresh-hint{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+.settings-block{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem}
+.settings-block h3{font-size:15px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-of-type{border:none}
+.tgl-label{display:flex;align-items:center;gap:10px}
+.tgl-label i{font-size:22px}
+.tgl-label span{font-size:14px;font-weight:600}
+.tgl-label small{font-size:12px;color:var(--muted);display:block;margin-top:1px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.tgl-slider{position:absolute;inset:0;background:var(--border);border-radius:20px;cursor:pointer;transition:.2s}
+.tgl-slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.tgl-slider{background:var(--orange)}
+.toggle input:checked+.tgl-slider:before{transform:translateX(20px)}
+.setting-field{display:flex;flex-direction:column;gap:4px;margin-top:10px;margin-bottom:4px}
+.setting-field label{font-size:12px;font-weight:600;color:var(--muted)}
+.setting-field input{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;outline:none}
+.setting-field input:focus{border-color:var(--orange)}
+.setting-field .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.save-btn{width:100%;padding:12px;background:var(--orange);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.save-ok{text-align:center;font-size:13px;color:var(--green);margin-top:8px;display:none}
+.info-box{background:var(--orange-light);border:1px solid #f5c89a;border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem;font-size:13px;color:#6b3410;line-height:1.8}
+.info-box strong{color:#5a2808}
+
+/* Admin Lock Modal */
+.admin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(3px)}
+.admin-modal{background:#fff;border-radius:16px;padding:2rem 1.75rem;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:modalIn .2s ease}
+@keyframes modalIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.admin-modal-icon{width:56px;height:56px;background:linear-gradient(135deg,#E8601A,#B84A10);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;font-size:26px;color:#fff}
+.admin-modal h3{text-align:center;font-size:17px;font-weight:700;margin-bottom:4px}
+.admin-modal p{text-align:center;font-size:13px;color:var(--muted);margin-bottom:1.25rem}
+.admin-pw-wrap{position:relative;margin-bottom:.75rem}
+.admin-pw-wrap input{width:100%;padding:10px 42px 10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;outline:none;transition:border-color .15s}
+.admin-pw-wrap input:focus{border-color:var(--orange)}
+.admin-pw-wrap input.error{border-color:#dc2626;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:0;line-height:1}
+.admin-err{font-size:12px;color:#dc2626;text-align:center;min-height:18px;margin-bottom:.75rem}
+.admin-modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-cancel-btn{padding:10px;background:#f5f5f4;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted)}
+.admin-enter-btn{padding:10px;background:var(--orange);border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;color:#fff}
+.admin-enter-btn:hover{background:var(--orange-dark)}
+.nav-tab .lock-icon{font-size:11px;opacity:.6}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="nav-inner">
+  <div class="brand"><i class="ti ti-flame" aria-hidden="true"></i> SpiceRoute</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goPage('menu')"><i class="ti ti-layout-grid" aria-hidden="true"></i> Menu</button>
+    <button class="nav-tab" onclick="adminGate('kitchen')"><i class="ti ti-chef-hat" aria-hidden="true"></i> Kitchen <i class="ti ti-lock lock-icon" aria-hidden="true"></i></button>
+    <button class="nav-tab" onclick="adminGate('settings')"><i class="ti ti-settings" aria-hidden="true"></i> Setup <i class="ti ti-lock lock-icon" aria-hidden="true"></i></button>
+  </div>
+</div>
+</nav>
+
+<!-- MENU -->
+<div id="page-menu" class="page active">
+  <div class="hero"><div class="hero-icon">🍽️</div><div><h1>Welcome to SpiceRoute</h1><p>Pick your favourites — we bring it fresh to your table</p></div></div>
+  <div class="cat-scroll">
+    <button class="cat-btn active" onclick="filterCat('all',this)">All</button>
+    <button class="cat-btn" onclick="filterCat('Starters',this)">Starters</button>
+    <button class="cat-btn" onclick="filterCat('Main Course',this)">Main Course</button>
+    <button class="cat-btn" onclick="filterCat('Breads',this)">Breads</button>
+    <button class="cat-btn" onclick="filterCat('Rice &amp; Biryani',this)">Rice &amp; Biryani</button>
+    <button class="cat-btn" onclick="filterCat('Drinks',this)">Drinks</button>
+    <button class="cat-btn" onclick="filterCat('Desserts',this)">Desserts</button>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<!-- CART -->
+<div id="page-cart" class="page">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem">
+    <button onclick="goPage('menu')" style="background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+    <h2 style="font-size:18px;font-weight:700">Your Order</h2>
+  </div>
+  <div id="cartItems"></div>
+  <div class="order-form" id="orderForm" style="display:none">
+    <h3><i class="ti ti-user" aria-hidden="true" style="color:var(--orange)"></i> Customer Details</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Customer Name</label><input type="text" id="tableName" placeholder="e.g. John Smith"/></div>
+      <div class="form-group"><label>Table Number</label><input type="number" id="tableNum" placeholder="e.g. 7" min="1"/></div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px"><label>Special Instructions (optional)</label><input type="text" id="specialNote" placeholder="e.g. Less spicy, no onions"/></div>
+    <div class="order-summary" id="orderSummary"></div>
+    <div class="send-section">
+      <div class="send-section-title">Send Order To Kitchen Via</div>
+      <div id="notConfiguredWarn" class="not-configured" style="display:none"><i class="ti ti-alert-triangle" aria-hidden="true"></i> No channel configured. <a href="#" onclick="goPage('settings')" style="color:var(--orange);font-weight:600;margin-left:4px">Go to Setup</a></div>
+      <div class="send-options" id="sendOptions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="page-success" class="page">
+  <div class="success-screen">
+    <i class="ti ti-circle-check success-icon"></i>
+    <h2>Order Sent to Kitchen!</h2>
+    <p>Your food is being prepared. We'll bring it to your table shortly.</p>
+    <div class="order-id-badge" id="successOrderId">Order #000</div>
+    <p style="font-size:13px;color:var(--muted);margin:8px 0 12px" id="successTableInfo"></p>
+    <div class="sent-via-badges" id="sentViaBadges"></div>
+    <button class="back-menu-btn" onclick="resetAndGoMenu()"><i class="ti ti-plus" aria-hidden="true"></i> Order More</button>
+  </div>
+</div>
+
+<!-- KITCHEN -->
+<div id="page-kitchen" class="page">
+  <div class="kitchen-header">
+    <h2><span class="live-dot"></span> Kitchen Display</h2>
+    <button onclick="loadKitchen()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px"><i class="ti ti-refresh" aria-hidden="true"></i> Refresh</button>
+  </div>
+  <div class="kitchen-stats">
+    <div class="k-stat"><div class="num" id="kTotal">0</div><div class="lbl">Total Orders</div></div>
+    <div class="k-stat"><div class="num" id="kPending" style="color:#F59E0B">0</div><div class="lbl">In Progress</div></div>
+    <div class="k-stat"><div class="num" id="kDone" style="color:var(--green)">0</div><div class="lbl">Completed</div></div>
+  </div>
+  <div class="orders-grid" id="ordersGrid"></div>
+  <p class="refresh-hint">Auto-refreshes every 10 seconds</p>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page">
+  <h2 style="font-size:18px;font-weight:700;margin-bottom:1.25rem">Kitchen Notification Setup</h2>
+
+  <div class="info-box">
+    <strong>WhatsApp:</strong> Orders are automatically sent to the kitchen WhatsApp number built into this system. No configuration needed for WhatsApp. You can optionally enable Telegram, Email, or the Kitchen Screen below.
+  </div>
+
+  <div class="settings-block" style="background:var(--green-light);border-color:var(--green)">
+    <h3><i class="ti ti-brand-whatsapp" aria-hidden="true" style="color:#25D366"></i> WhatsApp — Always Active</h3>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;color:var(--green)">
+      <i class="ti ti-circle-check" style="font-size:20px"></i>
+      <div><strong>Kitchen number is built-in.</strong><br><span style="font-size:12px;color:var(--muted)">Every order goes directly to the kitchen WhatsApp. No setup required.</span></div>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <h3><i class="ti ti-brand-telegram" aria-hidden="true" style="color:#0088cc"></i> Telegram</h3>
+    <div class="toggle-row">
+      <div class="tgl-label">
+        <i class="ti ti-brand-telegram" aria-hidden="true" style="color:#0088cc"></i>
+        <div><span>Enable Telegram</span><small>Opens Telegram bot with order message pre-filled</small></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="tgEnabled"/><span class="tgl-slider"></span></label>
+    </div>
+    <div class="setting-field">
+      <label>Telegram Bot Username</label>
+      <input type="text" id="tgBot" placeholder="SpiceRouteKitchenBot"/>
+      <span class="hint">Create a free bot at t.me/BotFather in 2 minutes. Paste username (without @)</span>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <h3><i class="ti ti-mail" aria-hidden="true" style="color:#EA4335"></i> Email</h3>
+    <div class="toggle-row">
+      <div class="tgl-label">
+        <i class="ti ti-mail" aria-hidden="true" style="color:#EA4335"></i>
+        <div><span>Enable Email</span><small>Opens device email app with order pre-written</small></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="emEnabled"/><span class="tgl-slider"></span></label>
+    </div>
+    <div class="setting-field">
+      <label>Kitchen Email Address</label>
+      <input type="email" id="emAddress" placeholder="kitchen@yourrestaurant.com"/>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <h3><i class="ti ti-device-tablet" aria-hidden="true" style="color:var(--orange)"></i> Kitchen Screen (This Device)</h3>
+    <div class="toggle-row">
+      <div class="tgl-label">
+        <i class="ti ti-chef-hat" aria-hidden="true" style="color:var(--orange)"></i>
+        <div><span>Save to Kitchen Tab</span><small>Orders appear on Kitchen tab on same device/browser</small></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="localEnabled" checked/><span class="tgl-slider"></span></label>
+    </div>
+  </div>
+
+  <button class="save-btn" onclick="saveSettings()"><i class="ti ti-download" aria-hidden="true"></i> Save & Download Updated File</button>
+  <div class="save-ok" id="saveOk">✅ Settings saved! Replace your old file with the downloaded one.</div>
+</div>
+
+<!-- ADMIN PASSWORD MODAL -->
+<div class="admin-overlay" id="adminOverlay" style="display:none" onclick="adminOverlayClick(event)">
+  <div class="admin-modal" id="adminModal">
+    <div class="admin-modal-icon"><i class="ti ti-shield-lock" aria-hidden="true"></i></div>
+    <h3>Admin Access Required</h3>
+    <p id="adminModalDesc">Enter admin password to open Kitchen Display</p>
+    <div class="admin-pw-wrap">
+      <input type="password" id="adminPwInput" placeholder="Enter password" onkeydown="if(event.key==='Enter')adminSubmit()" oninput="clearAdminErr()"/>
+      <button class="pw-toggle" onclick="togglePwVis()" tabindex="-1"><i class="ti ti-eye" id="pwEyeIcon" aria-hidden="true"></i></button>
+    </div>
+    <div class="admin-err" id="adminErr"></div>
+    <div class="admin-modal-btns">
+      <button class="admin-cancel-btn" onclick="adminCancel()">Cancel</button>
+      <button class="admin-enter-btn" onclick="adminSubmit()"><i class="ti ti-lock-open" aria-hidden="true"></i> Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- CART BAR -->
+<div class="cart-bar" id="cartBar">
+  <div class="cart-bar-inner">
+    <div><h3 id="cartBarTitle">0 items</h3><p id="cartBarTotal">0</p></div>
+    <button class="view-cart-btn" onclick="goPage('cart')">View Cart</button>
+  </div>
+</div>
+
+<script>
+const MENU=[
+  {id:1,name:"Paneer Tikka",cat:"Starters",price:220,veg:true,emoji:"🫕",desc:"Smoky marinated cottage cheese cubes"},
+  {id:2,name:"Chicken Tikka",cat:"Starters",price:260,veg:false,emoji:"🍗",desc:"Tender chicken in spiced yogurt marinade"},
+  {id:3,name:"Veg Spring Rolls",cat:"Starters",price:160,veg:true,emoji:"🌯",desc:"Crispy rolls with fresh veggie filling"},
+  {id:4,name:"Seekh Kebab",cat:"Starters",price:280,veg:false,emoji:"🥩",desc:"Minced mutton on skewers, grilled over coal"},
+  {id:5,name:"Dal Makhani",cat:"Main Course",price:220,veg:true,emoji:"🍲",desc:"Slow-cooked black lentils in creamy tomato"},
+  {id:6,name:"Butter Chicken",cat:"Main Course",price:300,veg:false,emoji:"🍛",desc:"Classic murgh makhani in velvety sauce"},
+  {id:7,name:"Palak Paneer",cat:"Main Course",price:240,veg:true,emoji:"🥬",desc:"Cottage cheese in fresh spinach gravy"},
+  {id:8,name:"Mutton Rogan Josh",cat:"Main Course",price:360,veg:false,emoji:"🍖",desc:"Aromatic Kashmiri lamb curry"},
+  {id:9,name:"Shahi Paneer",cat:"Main Course",price:260,veg:true,emoji:"🧀",desc:"Rich Mughlai-style cottage cheese"},
+  {id:10,name:"Butter Naan",cat:"Breads",price:60,veg:true,emoji:"🫓",desc:"Soft leavened bread from tandoor"},
+  {id:11,name:"Garlic Naan",cat:"Breads",price:70,veg:true,emoji:"🫓",desc:"Naan topped with fresh garlic butter"},
+  {id:12,name:"Laccha Paratha",cat:"Breads",price:65,veg:true,emoji:"🫓",desc:"Flaky layered whole-wheat flatbread"},
+  {id:13,name:"Veg Biryani",cat:"Rice & Biryani",price:220,veg:true,emoji:"🍚",desc:"Fragrant basmati with seasonal vegetables"},
+  {id:14,name:"Chicken Biryani",cat:"Rice & Biryani",price:280,veg:false,emoji:"🍚",desc:"Dum-cooked Hyderabadi-style biryani"},
+  {id:15,name:"Jeera Rice",cat:"Rice & Biryani",price:140,veg:true,emoji:"🍚",desc:"Steamed basmati tempered with cumin"},
+  {id:16,name:"Mango Lassi",cat:"Drinks",price:90,veg:true,emoji:"🥭",desc:"Thick yogurt drink with Alphonso mango"},
+  {id:17,name:"Masala Chai",cat:"Drinks",price:50,veg:true,emoji:"🍵",desc:"Spiced Indian ginger tea"},
+  {id:18,name:"Rooh Afza Sharbat",cat:"Drinks",price:70,veg:true,emoji:"🍹",desc:"Refreshing rose and herb cooler"},
+  {id:19,name:"Gulab Jamun",cat:"Desserts",price:120,veg:true,emoji:"🍮",desc:"Soft milk dumplings in rose syrup"},
+  {id:20,name:"Rasmalai",cat:"Desserts",price:140,veg:true,emoji:"🍮",desc:"Soft cheese patties in saffron milk"},
+];
+
+let cart={};
+let currentCat='all';
+let orderCounter=parseInt(localStorage.getItem('spiceOC')||'0');
+
+// ── HARDCODED DEFAULTS (edited & saved via Setup tab) ──────────────────────
+const HARDCODED_DEFAULTS={waEnabled:false,waNumber:'',tgEnabled:false,tgBot:'',emEnabled:false,emAddress:'',localEnabled:true};
+// ───────────────────────────────────────────────────────────────────────────
+
+// ── FIXED KITCHEN WHATSAPP NUMBER (always sends here) ──────────────────────
+const KITCHEN_WA = '919106203989';
+// ───────────────────────────────────────────────────────────────────────────
+
+function getSt(){
+  // localStorage overrides hardcoded defaults; falls back to defaults if cleared
+  try{
+    const raw=localStorage.getItem('spiceSt');
+    if(raw){const ls=JSON.parse(raw);return Object.assign({},HARDCODED_DEFAULTS,ls);}
+  }catch(e){}
+  return Object.assign({},HARDCODED_DEFAULTS);
+}
+
+function loadStUI(){
+  const s=getSt();
+  document.getElementById('tgEnabled').checked=!!s.tgEnabled;
+  document.getElementById('tgBot').value=s.tgBot||'';
+  document.getElementById('emEnabled').checked=!!s.emEnabled;
+  document.getElementById('emAddress').value=s.emAddress||'';
+  document.getElementById('localEnabled').checked=s.localEnabled!==false;
+}
+
+function saveSettings(){
+  const s={
+    tgEnabled:document.getElementById('tgEnabled').checked,
+    tgBot:document.getElementById('tgBot').value.trim(),
+    emEnabled:document.getElementById('emEnabled').checked,
+    emAddress:document.getElementById('emAddress').value.trim(),
+    localEnabled:document.getElementById('localEnabled').checked
+  };
+  // 1. Save to localStorage (works as long as browser doesn't clear it)
+  localStorage.setItem('spiceSt',JSON.stringify(s));
+  // 2. Bake into in-memory defaults so current session always has it
+  Object.assign(HARDCODED_DEFAULTS,s);
+  // 3. Rewrite the HTML file with new defaults baked in, then auto-download
+  //    so the saved file always has settings pre-filled even after localStorage wipe
+  bakAndDownload(s);
+  const ok=document.getElementById('saveOk');
+  ok.style.display='block';
+  setTimeout(()=>{ok.style.display='none';},2500);
+}
+
+function bakAndDownload(s){
+  // Get the current page HTML and replace the HARDCODED_DEFAULTS line
+  const html=document.documentElement.outerHTML;
+  const newDefaults='const HARDCODED_DEFAULTS='+JSON.stringify(s)+';';
+  const updated=html.replace(/const HARDCODED_DEFAULTS=\{[^}]*\};/,newDefaults);
+  const blob=new Blob([updated],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='restaurant-order-system.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function goPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const tabs=document.querySelectorAll('.nav-tab');
+  if(p==='menu')tabs[0].classList.add('active');
+  if(p==='kitchen'){tabs[1].classList.add('active');loadKitchen();}
+  if(p==='settings'){tabs[2].classList.add('active');loadStUI();}
+  if(p==='cart')renderCart();
+}
+
+function filterCat(cat,btn){
+  currentCat=cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu();
+}
+
+function renderMenu(){
+  const items=currentCat==='all'?MENU:MENU.filter(m=>m.cat===currentCat);
+  document.getElementById('menuGrid').innerHTML=items.map(item=>{
+    const qty=cart[item.id]||0;
+    return '<div class="menu-card"><div class="food-emoji">'+item.emoji+'</div><div class="food-info"><div class="food-name">'+item.name+'</div><div class="food-desc">'+item.desc+'</div><div class="food-meta"><span class="food-price">Rs.'+item.price+'</span><span class="veg-badge '+(item.veg?'veg':'nonveg')+'">'+(item.veg?'VEG':'NON-VEG')+'</span></div></div><div>'+(qty===0?'<button class="add-btn" onclick="addItem('+item.id+')">+ Add</button>':'<div class="qty-ctrl"><button class="qty-btn" onclick="chQty('+item.id+',-1)">-</button><div class="qty-num">'+qty+'</div><button class="qty-btn" onclick="chQty('+item.id+',1)">+</button></div>')+'</div></div>';
+  }).join('');
+}
+
+function addItem(id){cart[id]=(cart[id]||0)+1;updateBar();renderMenu();}
+function chQty(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(cart[id]===0)delete cart[id];updateBar();renderMenu();}
+
+function updateBar(){
+  const total=Object.entries(cart).reduce((s,[id,q])=>{const i=MENU.find(m=>m.id==id);return s+(i?i.price*q:0);},0);
+  const count=Object.values(cart).reduce((s,q)=>s+q,0);
+  const bar=document.getElementById('cartBar');
+  if(count>0){
+    bar.classList.add('show');
+    document.getElementById('cartBarTitle').textContent=count+' item'+(count>1?'s':'');
+    document.getElementById('cartBarTotal').textContent='Rs.'+total;
+  }else bar.classList.remove('show');
+}
+
+function buildMsg(o){
+  let m='NEW ORDER #'+o.id+'\n';
+  m+='Customer: '+o.tableName+' (Table '+o.tableNum+')\n';
+  m+='Time: '+o.time+'\n\nITEMS:\n';
+  o.items.forEach(i=>{m+=i.emoji+' '+i.name+' x'+i.qty+'  Rs.'+i.price*i.qty+'\n';});
+  m+='\nTOTAL: Rs.'+o.total+' (incl. GST)';
+  if(o.note)m+='\nNote: '+o.note;
+  return m;
+}
+
+function renderCart(){
+  const s=getSt();
+  const cartDiv=document.getElementById('cartItems');
+  if(Object.keys(cart).length===0){
+    cartDiv.innerHTML='<p style="text-align:center;color:var(--muted);padding:2rem">Your cart is empty. <a href="#" onclick="goPage(\'menu\')" style="color:var(--orange)">Browse menu</a></p>';
+    document.getElementById('orderForm').style.display='none';
+    return;
+  }
+  document.getElementById('orderForm').style.display='block';
+  let html='';let sub=0;
+  Object.entries(cart).forEach(([id,qty])=>{
+    const item=MENU.find(m=>m.id==id);if(!item)return;
+    sub+=item.price*qty;
+    html+='<div class="cart-item"><div style="font-size:28px">'+item.emoji+'</div><div class="cart-item-info"><div class="cart-item-name">'+item.name+'</div><div class="cart-item-price">Rs.'+item.price+' x '+qty+'</div></div><div class="qty-ctrl"><button class="qty-btn" onclick="chQty('+id+',-1);renderCart()">-</button><div class="qty-num">'+qty+'</div><button class="qty-btn" onclick="chQty('+id+',1);renderCart()">+</button></div><button class="remove-btn" onclick="delete cart['+id+'];updateBar();renderCart()"><i class="ti ti-trash" aria-hidden="true"></i></button></div>';
+  });
+  cartDiv.innerHTML=html;
+  const tax=Math.round(sub*0.05);
+  document.getElementById('orderSummary').innerHTML='<div class="row"><span>Subtotal</span><span>Rs.'+sub+'</span></div><div class="row"><span>GST (5%)</span><span>Rs.'+tax+'</span></div><div class="row total"><span>Total</span><span>Rs.'+(sub+tax)+'</span></div>';
+
+  const anyOn=s.tgEnabled||s.emEnabled||s.localEnabled||true;
+  document.getElementById('notConfiguredWarn').style.display='none';
+  let btns='';
+  btns+='<button class="send-btn send-wa" onclick="sendOrder(\'wa\')"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Send to Kitchen via WhatsApp <span class="badge">Instant</span></button>';
+  if(s.localEnabled)btns+='<button class="send-btn send-local" onclick="sendOrder(\'local\')"><i class="ti ti-chef-hat" aria-hidden="true"></i> Send to Kitchen Screen <span class="badge">This device</span></button>';
+  if(s.tgEnabled&&s.tgBot)btns+='<button class="send-btn send-tg" onclick="sendOrder(\'tg\')"><i class="ti ti-brand-telegram" aria-hidden="true"></i> Send via Telegram <span class="badge">Free</span></button>';
+  if(s.emEnabled&&s.emAddress)btns+='<button class="send-btn send-em" onclick="sendOrder(\'em\')"><i class="ti ti-mail" aria-hidden="true"></i> Send via Email <span class="badge">Free</span></button>';
+  document.getElementById('sendOptions').innerHTML=btns;
+}
+
+function sendOrder(method){
+  const tableName=document.getElementById('tableName').value.trim();
+  const tableNum=document.getElementById('tableNum').value.trim();
+  if(!tableName){alert('Please enter the customer name.');return;}
+  if(!tableNum){alert('Please enter the table number.');return;}
+  if(Object.keys(cart).length===0){alert('Cart is empty!');return;}
+  const s=getSt();
+  orderCounter++;
+  localStorage.setItem('spiceOC',orderCounter);
+  const oid='SR'+String(orderCounter).padStart(3,'0');
+  const sub=Object.entries(cart).reduce((t,[id,q])=>{const i=MENU.find(m=>m.id==id);return t+(i?i.price*q:0);},0);
+  const tax=Math.round(sub*0.05);
+  const order={
+    id:oid,tableName,tableNum,
+    note:document.getElementById('specialNote').value.trim(),
+    items:Object.entries(cart).map(([id,qty])=>{const i=MENU.find(m=>m.id==id);return{name:i.name,qty,price:i.price,emoji:i.emoji};}),
+    total:sub+tax,status:'new',sentVia:[],
+    time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})
+  };
+  const msg=buildMsg(order);
+  const via=[];
+
+  if(method==='local'||s.localEnabled){
+    order.sentVia.push('local');via.push('local');
+    const ords=JSON.parse(localStorage.getItem('spiceOrders')||'[]');
+    ords.unshift(order);
+    localStorage.setItem('spiceOrders',JSON.stringify(ords));
+  }
+  if(method==='wa'){
+    window.open('https://wa.me/'+KITCHEN_WA+'?text='+encodeURIComponent(msg),'_blank');
+    via.push('wa');
+  }
+  if(method==='tg'&&s.tgBot){
+    window.open('https://t.me/'+s.tgBot+'?text='+encodeURIComponent(msg),'_blank');
+    via.push('tg');
+  }
+  if(method==='em'&&s.emAddress){
+    window.open('mailto:'+s.emAddress+'?subject='+encodeURIComponent('New Order #'+oid+' Table '+tableNum)+'&body='+encodeURIComponent(msg));
+    via.push('em');
+  }
+
+  document.getElementById('successOrderId').textContent='Order #'+oid;
+  document.getElementById('successTableInfo').textContent='Customer: '+tableName+' — Table '+tableNum;
+  const lbl={local:'Kitchen Screen',wa:'WhatsApp',tg:'Telegram',em:'Email'};
+  const cls={local:'sent-local',wa:'sent-wa',tg:'sent-tg',em:'sent-em'};
+  document.getElementById('sentViaBadges').innerHTML=via.map(v=>'<span class="sent-badge '+cls[v]+'">'+lbl[v]+'</span>').join('');
+  cart={};updateBar();
+  goPage('success');
+}
+
+function resetAndGoMenu(){goPage('menu');}
+
+function loadKitchen(){
+  const ords=JSON.parse(localStorage.getItem('spiceOrders')||'[]');
+  document.getElementById('kTotal').textContent=ords.length;
+  document.getElementById('kPending').textContent=ords.filter(o=>o.status!=='done').length;
+  document.getElementById('kDone').textContent=ords.filter(o=>o.status==='done').length;
+  const g=document.getElementById('ordersGrid');
+  if(!ords.length){g.innerHTML='<div class="empty-kitchen"><i class="ti ti-chef-hat"></i><p>No orders yet. Orders appear here as customers place them.</p></div>';return;}
+  const vcls={local:'via-local',wa:'via-wa',tg:'via-tg',em:'via-em'};
+  const vlbl={local:'Screen',wa:'WhatsApp',tg:'Telegram',em:'Email'};
+  g.innerHTML=ords.map((o,i)=>{
+    const viaPills=(o.sentVia||[]).map(v=>'<span class="via-pill '+(vcls[v]||'via-local')+'">'+(vlbl[v]||v)+'</span>').join('');
+    return '<div class="order-card '+o.status+'"><div class="order-card-head '+o.status+'"><div class="order-meta"><span class="order-num">#'+o.id+'</span><span class="table-badge">T'+o.tableNum+'</span><span style="font-size:13px;color:var(--muted)"><i class="ti ti-user" style="font-size:12px"></i> '+o.tableName+'</span>'+viaPills+'</div><div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:var(--muted)">'+o.time+'</span><span class="status-badge '+o.status+'">'+(o.status==='new'?'New':o.status==='preparing'?'Preparing':'Done')+'</span></div></div><div class="order-items-list">'+o.items.map(it=>'<div class="order-item-row"><span>'+it.emoji+' '+it.name+' x'+it.qty+'</span><span>Rs.'+(it.price*it.qty)+'</span></div>').join('')+(o.note?'<div style="font-size:12px;color:var(--muted);margin-top:8px;padding:6px 8px;background:#f9f9f7;border-radius:6px">Note: '+o.note+'</div>':'')+'<div style="text-align:right;font-weight:700;font-size:14px;margin-top:8px;color:var(--orange)">Total: Rs.'+o.total+'</div></div><div class="order-card-foot">'+(o.status==='new'?'<button class="k-btn start" onclick="updOrd('+i+',\'preparing\')">Start Preparing</button>':'')+(o.status==='preparing'?'<button class="k-btn done-btn" onclick="updOrd('+i+',\'done\')">Mark Done</button>':'')+(o.status==='done'?'<button class="k-btn clear" onclick="rmOrd('+i+')">Clear</button>':'')+'</div></div>';
+  }).join('');
+}
+
+function updOrd(i,st){const o=JSON.parse(localStorage.getItem('spiceOrders')||'[]');if(o[i])o[i].status=st;localStorage.setItem('spiceOrders',JSON.stringify(o));loadKitchen();}
+function rmOrd(i){const o=JSON.parse(localStorage.getItem('spiceOrders')||'[]');o.splice(i,1);localStorage.setItem('spiceOrders',JSON.stringify(o));loadKitchen();}
+
+/* ===== ADMIN GATE ===== */
+const ADMIN_PW = 'Developer@VENIL.007!@#';
+let adminTargetPage = null;
+const SESSION_KEY = 'spiceAdminAuth';
+
+function isAdminSession(){
+  return sessionStorage.getItem(SESSION_KEY) === '1';
+}
+
+function adminGate(page){
+  if(isAdminSession()){
+    goPage(page);
+    return;
+  }
+  adminTargetPage = page;
+  const labels = {kitchen:'Kitchen Display', settings:'Setup / Configuration'};
+  document.getElementById('adminModalDesc').textContent = 'Enter admin password to open ' + (labels[page]||page);
+  document.getElementById('adminPwInput').value = '';
+  document.getElementById('adminErr').textContent = '';
+  document.getElementById('adminPwInput').classList.remove('error');
+  document.getElementById('adminOverlay').style.display = 'flex';
+  setTimeout(()=>document.getElementById('adminPwInput').focus(), 80);
+}
+
+function adminSubmit(){
+  const val = document.getElementById('adminPwInput').value;
+  if(val === ADMIN_PW){
+    sessionStorage.setItem(SESSION_KEY, '1');
+    document.getElementById('adminOverlay').style.display = 'none';
+    document.querySelectorAll('.lock-icon').forEach(el=>{
+      el.classList.remove('ti-lock');
+      el.classList.add('ti-lock-open');
+    });
+    goPage(adminTargetPage);
+    adminTargetPage = null;
+  } else {
+    const inp = document.getElementById('adminPwInput');
+    inp.classList.add('error');
+    document.getElementById('adminErr').textContent = 'Incorrect password. Try again.';
+    inp.value = '';
+    setTimeout(()=>inp.classList.remove('error'), 400);
+    inp.focus();
+  }
+}
+
+function adminCancel(){
+  document.getElementById('adminOverlay').style.display = 'none';
+  adminTargetPage = null;
+}
+
+function adminOverlayClick(e){
+  if(e.target === document.getElementById('adminOverlay')) adminCancel();
+}
+
+function clearAdminErr(){
+  document.getElementById('adminErr').textContent = '';
+}
+
+function togglePwVis(){
+  const inp = document.getElementById('adminPwInput');
+  const icon = document.getElementById('pwEyeIcon');
+  if(inp.type === 'password'){
+    inp.type = 'text';
+    icon.classList.replace('ti-eye','ti-eye-off');
+  } else {
+    inp.type = 'password';
+    icon.classList.replace('ti-eye-off','ti-eye');
+  }
+}
+/* ===== END ADMIN GATE ===== */
+
+renderMenu();
+setInterval(()=>{if(document.getElementById('page-kitchen').classList.contains('active'))loadKitchen();},10000);
+</script>
+</body>
+</html>
